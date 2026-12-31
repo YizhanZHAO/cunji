@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><title>寸记浮窗</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.5;background:transparent;color:#2b2b26;height:100vh;padding:6px}
+.card{background:rgba(255,253,248,.96);border:1px solid #e5ddcb;border-radius:18px;box-shadow:0 8px 28px rgba(0,0,0,.18);height:100%;overflow:auto;padding:12px 16px}
+.bar{-webkit-app-region:drag;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700}
+.bar .grip{color:#bbb;letter-spacing:2px}.bar .sp{flex:1}
+.bar button{-webkit-app-region:no-drag;border:1px solid #e5ddcb;background:#fff;border-radius:99px;padding:3px 12px;font-size:14px;cursor:pointer;font-family:inherit}
+.seg{display:flex;gap:6px;margin:12px 0 4px}
+.seg button{flex:1;border:1px solid #e5ddcb;background:#fff;border-radius:99px;padding:6px 0;font-size:15px;cursor:pointer;font-family:inherit}
+.seg button.sel{background:#33526e;color:#fff;border-color:#33526e;font-weight:700}
+.opacity{display:flex;align-items:center;gap:8px;font-size:13px;color:#888;margin:8px 2px 0}
+.opacity input{flex:1;accent-color:#33526e}
+.pomo-time{font-size:56px;font-weight:800;text-align:center;color:#2b2b26;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:8px}
+.progress{height:6px;background:#eee3d0;border-radius:99px;overflow:hidden;margin:8px 0}
+.progress i{display:block;height:100%;background:#c0392b;border-radius:99px}
+.muted{color:#888;font-size:14px}.center{text-align:center}
+select{width:100%;padding:9px 12px;border:1px solid #e5ddcb;border-radius:10px;font-size:15px;font-family:inherit;background:#fff;margin:10px 0}
+.durs{display:flex;gap:10px;justify-content:center;margin:4px 0 12px}
+.durs button{border-radius:99px;padding:6px 18px;font-size:15px;cursor:pointer;font-family:inherit;background:#fff}
+.durs .f{border:1.5px solid #c0392b;color:#c0392b}.durs .r{border:1.5px solid #588157;color:#588157}
+.row{display:flex;gap:10px}
+.row button{flex:1;border:1px solid #e5ddcb;background:#fff;border-radius:12px;padding:10px 0;font-size:16px;cursor:pointer;font-family:inherit}
+.row button.primary{background:#c65a4a;color:#fff;border-color:#c65a4a;font-weight:700}
+hr{border:none;border-top:1px solid #eee3d0;margin:16px 0 10px}
+.check{display:flex;align-items:center;gap:12px;padding:10px 2px;font-size:16px;border-bottom:1px solid #f3ecdc}
+.check input{width:22px;height:22px;accent-color:#33526e;flex:none}
+.check.done span{text-decoration:line-through;color:#999}
+</style></head><body>
+<div class="card">
+<div class="bar"><span class="grip">⠿</span><span>🍅 专注 · ✅ 每日打卡</span><span class="sp"></span>
+<button id="collapseBtn" onclick="toggleCollapse()">收起</button><button onclick="closeFloat()" title="关闭浮窗">✕</button></div>
+<div id="body">
+<div class="seg"><button id="segPomo" onclick="setSections(true,false)">🍅 番茄钟</button><button id="segCheck" onclick="setSections(false,true)">✅ 打卡</button><button id="segBoth" onclick="setSections(true,true)" title="番茄钟和打卡一起显示">🍅+✅</button></div>
+<div class="opacity"><span>透明度</span><input type="range" id="opacity" min="30" max="100" value="94" oninput="setOpacity(this.value)"><span id="opacityVal">94%</span></div>
+<section id="secPomo">
+<div class="pomo-time" id="pTime">--:--</div>
+<div class="progress"><i id="pBar" style="width:0%"></i></div>
+<div class="muted" id="pInfo"></div>
+<select id="pProj" onchange="cmd({type:'pomo-project',id:this.value||null})"><option value="">不绑定项目（只记总时长）</option></select>
+<div class="durs"><button class="f" id="durF" onclick="cmd({type:'pomo-edit-dur',which:'focus'})">专注 40 分钟 ✏️</button>
+<button class="r" id="durR" onclick="cmd({type:'pomo-edit-dur',which:'break'})">休息 10 分钟 ✏️</button></div>
+<div class="row"><button class="primary" id="pBtn" onclick="cmd({type:'pomo-toggle'})">开始</button>
+<button onclick="cmd({type:'pomo-skip'})" id="skipBtn">提前休息</button><button onclick="cmd({type:'pomo-reset'})">重置</button></div>
+</section>
+<hr id="sep">
+<section id="secCheck"><div class="muted" id="checkHead"></div><div id="tasks"></div></section>
+</div></div>
+<script>
+"use strict";
+let state=null,sections={pomo:true,checkin:true},collapsed=false;
+function cmd(c){if(window.cunjiAPI)window.cunjiAPI.floatCmd(c)}
+function closeFloat(){if(window.cunjiAPI)window.cunjiAPI.closeFloat()}
+function toggleCollapse(){collapsed=!collapsed;document.getElementById("body").style.display=collapsed?"none":"";document.getElementById("collapseBtn").textContent=collapsed?"展开":"收起"}
+function setOpacity(v){document.getElementById("opacityVal").textContent=v+"%";if(window.cunjiAPI&&window.cunjiAPI.floatOpacity)window.cunjiAPI.floatOpacity(v/100)}
+function setSections(pomo,checkin){sections={pomo:pomo,checkin:checkin};applySections();if(window.cunjiAPI)window.cunjiAPI.floatSections(sections)}
+function applySections(){
+  document.getElementById("secPomo").style.display=sections.pomo?"":"none";
+  document.getElementById("secCheck").style.display=sections.checkin?"":"none";
+  document.getElementById("sep").style.display=(sections.pomo&&sections.checkin)?"":"none";
+  document.getElementById("segPomo").className=sections.pomo&&!sections.checkin?"sel":"";
+  document.getElementById("segCheck").className=!sections.pomo&&sections.checkin?"sel":"";
+  document.getElementById("segBoth").className=sections.pomo&&sections.checkin?"sel":"";
+}
+function fmt(s){s=Math.max(0,s);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){
+  if(!state)return;
+  const p=state.pomo;
+  document.getElementById("pTime").textContent=fmt(p.remain);
+  document.getElementById("pBar").style.width=(p.total?Math.min(100,(p.total-p.remain)/p.total*100):0)+"%";
+  document.getElementById("pInfo").textContent="轮次 "+(p.todayCount+1)+" · "+(p.todayCount?"已完成 "+p.todayCount+" 个番茄":"还没完成番茄")+" · "+(p.mode==="focus"?"专注中":"休息中");
+  document.getElementById("pBtn").textContent=p.running?"暂停":"开始";
+  document.getElementById("skipBtn").textContent=p.mode==="focus"?"提前休息":"跳过休息";
+  document.getElementById("durF").textContent="专注 "+p.focus+" 分钟 ✏️";
+  document.getElementById("durR").textContent="休息 "+p.rest+" 分钟 ✏️";
+  const sel=document.getElementById("pProj");
+  const cur=p.projectId==null?"":String(p.projectId);
+  sel.innerHTML='<option value="">不绑定项目（只记总时长）</option>'+(state.projects||[]).map(x=>'<option value="'+x.id+'">'+esc(x.icon)+" "+esc(x.name)+"</option>").join("");
+  sel.value=cur;
+  const tasks=state.tasks||[],done=tasks.filter(x=>x.done).length;
+  const d=state.today?new Date(state.today+"T00:00:00"):new Date();
+  document.getElementById("checkHead").textContent=d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日 "+["周日","周一","周二","周三","周四","周五","周六"][d.getDay()]+" · "+done+"/"+tasks.length+" 已完成";
+  const rows=(state.deadlines||[]).map(x=>'<div class="check"><input type="checkbox" onchange="cmd({type:\'deadline-done\',id:\''+x.id+'\'})"><span>⏰ '+esc(x.title)+"</span></div>").join("")
+   +tasks.map(x=>'<div class="check'+(x.done?" done":"")+'"><input type="checkbox" '+(x.done?"checked":"")+' onchange="cmd({type:\'checkin-toggle\',id:\''+x.id+'\'})"><span>'+esc(x.title)+"</span></div>").join("");
+  document.getElementById("tasks").innerHTML=rows||'<div class="muted">今天没有打卡任务</div>';
+}
+if(window.cunjiAPI){
+  window.cunjiAPI.onFloatState(s=>{state=s;render()});
+  window.cunjiAPI.onFloatSections(s=>{sections=s;applySections()});
+  if(window.cunjiAPI.onFloatOpacity)window.cunjiAPI.onFloatOpacity(v=>{const pct=Math.round(v*100);document.getElementById("opacity").value=pct;document.getElementById("opacityVal").textContent=pct+"%"});
+  cmd({type:"request-state"});
+}
+applySections();
+</script></body></html>

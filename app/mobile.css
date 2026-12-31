@@ -1,0 +1,30 @@
+/* 寸记手机适配：仅窄屏生效，不影响 Windows/桌面布局 */
+@media (max-width:720px){
+  header{padding:8px 12px;gap:8px}
+  .logo{width:40px;height:40px}
+  h1.title{font-size:26px;letter-spacing:2px}
+  .slogan{font-size:13px;letter-spacing:1px}
+  main{padding:12px 10px 28px}
+  .home,.split,.split3{grid-template-columns:1fr;gap:14px}
+  .col{gap:14px}
+  .card{padding:14px 12px;border-radius:12px}
+  .cal-day{min-height:42px;padding:8px 0 5px;font-size:14px}
+  .popover{width:min(300px,86vw)}
+  .avatar{width:56px;height:56px;font-size:24px}
+  .pomo-time{font-size:46px}
+  button{padding:9px 14px;min-height:40px}          /* 触摸目标 */
+  button.small{padding:6px 10px;min-height:34px}
+  .check{padding:11px 2px}
+  .check input{width:20px;height:20px}
+  .dotsbtn{padding:6px 10px}
+  .stage{min-width:72px;font-size:13px;padding:9px 2px}
+  .board{min-height:340px;-webkit-overflow-scrolling:touch}
+  .board-inner{min-height:340px}
+  .node{touch-action:none}                          /* 拖节点不与页面滚动冲突 */
+  .resize{touch-action:none;width:24px;height:24px;font-size:14px}
+  .node .ops{display:flex}                          /* 手机无 hover，操作按钮常显 */
+  .modal{width:96vw;padding:16px 14px;max-height:92dvh}
+  .form{grid-template-columns:1fr}
+  input,select,textarea{font-size:16px}             /* 防 iOS/Android 自动放大 */
+  .tpl-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+}
