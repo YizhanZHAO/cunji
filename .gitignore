@@ -1,0 +1,36 @@
+# 依赖与构建产物（绝不入库）
+node_modules/
+dist/
+dist-installer/
+stage-en/
+*.exe
+*.zip
+*.apk
+*.aab
+*.asar
+
+# 个人数据（绝不入库）
+data/
+cunji-data*.json
+zhiji-data*.json
+*.probe
+
+# 安卓构建产物
+android/app/build/
+android/build/
+android/.gradle/
+android/local.properties
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/capacitor-cordova-android-plugins/
+*.keystore
+*.jks
+keystore.properties
+
+# 系统/编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log

@@ -1,0 +1,56 @@
+{
+  "author": "寸记",
+  "build": {
+    "appId": "com.cunji.app",
+    "directories": {
+      "buildResources": "build",
+      "output": "dist-installer"
+    },
+    "files": [
+      "app/**",
+      "main.js",
+      "preload.js",
+      "package.json"
+    ],
+    "nsis": {
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "寸记-安装包-${version}.exe",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "oneClick": false,
+      "perMachine": false,
+      "shortcutName": "寸记"
+    },
+    "productName": "寸记",
+    "win": {
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false,
+      "target": "nsis"
+    }
+  },
+  "description": "寸记 - 日拱一卒，功不唐捐。记录科研与日常的流程图小软件",
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.4",
+    "@electron/packager": "^18.3.0",
+    "electron": "^33.0.0",
+    "electron-builder": "^26.18.0"
+  },
+  "license": "MIT",
+  "main": "main.js",
+  "name": "cunji",
+  "scripts": {
+    "dist:win": "electron-builder --win dir && makensis installer.nsi",
+    "pack:dir": "electron-builder --win dir",
+    "pack:win": "electron-packager . 寸记 --platform=win32 --arch=x64 --out=dist --overwrite --asar --icon=build/icon.ico --ignore=^/node_modules --ignore=^/scripts --ignore=^/dist --ignore=^/dist-installer --ignore=^/build --ignore=installer.nsi --ignore=README.md --ignore=^/android --ignore=^/.github --ignore=^/docs --ignore=^/capacitor.config.json --ignore=^/index.html --ignore=^/ANDROID.md --ignore=^/PWA.md",
+    "start": "electron .",
+    "zip:win": "node scripts/zip-dist.js",
+    "cap:sync": "cap sync android",
+    "android:apk": "cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "version": "1.0.0",
+  "dependencies": {
+    "@capacitor/android": "^6.2.4",
+    "@capacitor/core": "^6.2.4",
+    "@capacitor/local-notifications": "^6.1.3"
+  }
+}
